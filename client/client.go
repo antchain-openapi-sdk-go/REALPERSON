@@ -13334,6 +13334,104 @@ func (s *QueryCredentialVpResponse) SetResult(v string) *QueryCredentialVpRespon
 	return s
 }
 
+type QueryMobileAttributionRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 外部请求ID，由调用方自行生成并自行保证唯一，以便问题定位。
+	OuterOrderNo *string `json:"outer_order_no,omitempty" xml:"outer_order_no,omitempty" require:"true"`
+	// 手机号
+	Mobile *string `json:"mobile,omitempty" xml:"mobile,omitempty" require:"true"`
+	// 运营商类型
+	Carrier *string `json:"carrier,omitempty" xml:"carrier,omitempty"`
+	// 扩展信息，预留字段
+	ExternParam *string `json:"extern_param,omitempty" xml:"extern_param,omitempty"`
+}
+
+func (s QueryMobileAttributionRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryMobileAttributionRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QueryMobileAttributionRequest) SetAuthToken(v string) *QueryMobileAttributionRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QueryMobileAttributionRequest) SetProductInstanceId(v string) *QueryMobileAttributionRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QueryMobileAttributionRequest) SetOuterOrderNo(v string) *QueryMobileAttributionRequest {
+	s.OuterOrderNo = &v
+	return s
+}
+
+func (s *QueryMobileAttributionRequest) SetMobile(v string) *QueryMobileAttributionRequest {
+	s.Mobile = &v
+	return s
+}
+
+func (s *QueryMobileAttributionRequest) SetCarrier(v string) *QueryMobileAttributionRequest {
+	s.Carrier = &v
+	return s
+}
+
+func (s *QueryMobileAttributionRequest) SetExternParam(v string) *QueryMobileAttributionRequest {
+	s.ExternParam = &v
+	return s
+}
+
+type QueryMobileAttributionResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 业务返回信息
+	Data *string `json:"data,omitempty" xml:"data,omitempty"`
+	// 扩展字段
+	ExternInfo *string `json:"extern_info,omitempty" xml:"extern_info,omitempty"`
+}
+
+func (s QueryMobileAttributionResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryMobileAttributionResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QueryMobileAttributionResponse) SetReqMsgId(v string) *QueryMobileAttributionResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QueryMobileAttributionResponse) SetResultCode(v string) *QueryMobileAttributionResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QueryMobileAttributionResponse) SetResultMsg(v string) *QueryMobileAttributionResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QueryMobileAttributionResponse) SetData(v string) *QueryMobileAttributionResponse {
+	s.Data = &v
+	return s
+}
+
+func (s *QueryMobileAttributionResponse) SetExternInfo(v string) *QueryMobileAttributionResponse {
+	s.ExternInfo = &v
+	return s
+}
+
 type InitServerWillauthRequest struct {
 	// OAuth模式下的授权token
 	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
@@ -14706,7 +14804,7 @@ func (client *Client) DoRequest(version *string, action *string, protocol *strin
 				"req_msg_id":       antchainutil.GetNonce(),
 				"access_key":       client.AccessKeyId,
 				"base_sdk_version": tea.String("TeaSDK-2.0"),
-				"sdk_version":      tea.String("1.23.7"),
+				"sdk_version":      tea.String("1.23.8"),
 				"_prod_code":       tea.String("REALPERSON"),
 				"_prod_channel":    tea.String("undefined"),
 			}
@@ -18087,6 +18185,42 @@ func (client *Client) QueryCredentialVpEx(request *QueryCredentialVpRequest, hea
 	}
 	_result = &QueryCredentialVpResponse{}
 	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("di.realperson.credential.vp.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 个人手机号归属地查询
+//
+// Summary: 个人手机号归属地查询
+func (client *Client) QueryMobileAttribution(request *QueryMobileAttributionRequest) (_result *QueryMobileAttributionResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QueryMobileAttributionResponse{}
+	_body, _err := client.QueryMobileAttributionEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 个人手机号归属地查询
+//
+// Summary: 个人手机号归属地查询
+func (client *Client) QueryMobileAttributionEx(request *QueryMobileAttributionRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryMobileAttributionResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QueryMobileAttributionResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("di.realperson.mobile.attribution.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
 	if _err != nil {
 		return _result, _err
 	}
